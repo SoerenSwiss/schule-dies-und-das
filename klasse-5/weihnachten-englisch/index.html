@@ -147,7 +147,9 @@ function fillVoices(){
  const cur=bestVoice();
  s.innerHTML=VOICES.map(v=>`<option value="${esc(v.voiceURI)}" ${cur&&cur.voiceURI===v.voiceURI?'selected':''}>${esc(v.name)}</option>`).join('');
 }
-function say(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=bestVoice();if(v)u.voice=v;u.rate=.8;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+const SPOKEN={snowman:'snow man',snowflake:'snow flake',reindeer:'rain deer',sleigh:'slay',present:'prezzent',presents:'prezzents'};
+function spoken(t){return t.replace(/[A-Za-z]+/g,w=>SPOKEN[w.toLowerCase()]||w)}
+function say(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken(t));u.lang='en-GB';const v=bestVoice();if(v)u.voice=v;u.rate=.8;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
 try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
 function stars(n){return '⭐'.repeat(n)+'☆'.repeat(Math.max(0,3-n))}
 function setStars(id,n){state.stars[id]=Math.max(state.stars[id]||0,n)}
