@@ -134,22 +134,27 @@ function later(f,ms){const t=setTimeout(f,ms);timers.push(t);return t}
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let VOICES=[];
-function loadVoices(){try{VOICES=(speechSynthesis.getVoices()||[]).filter(v=>/^en[-_]GB/i.test(v.lang));fillVoices()}catch(e){}}
+const ACC={GB:['🇬🇧','UK'],US:['🇺🇸','US'],AU:['🇦🇺','AU'],IE:['🇮🇪','IE'],ZA:['🇿🇦','ZA'],IN:['🇮🇳','IN']};
+const ORDER=['GB','US','AU','IE','ZA','IN'];
+function acc(v){const m=/^en[-_]([A-Za-z]{2})/i.exec(v.lang);return m?m[1].toUpperCase():''}
+function loadVoices(){try{VOICES=(speechSynthesis.getVoices()||[]).filter(v=>ORDER.includes(acc(v))).sort((a,b)=>ORDER.indexOf(acc(a))-ORDER.indexOf(acc(b)));fillVoices()}catch(e){}}
 const PREF=/Serena|Daniel|Kate|Oliver|Arthur|Martha|Stephanie|Google UK/i;
 function bestVoice(){
+ if(state.voice==='__mix'&&VOICES.length)return VOICES[Math.floor(Math.random()*VOICES.length)];
  if(state.voice){const v=VOICES.find(x=>x.voiceURI===state.voice);if(v)return v}
+ const gb=VOICES.filter(v=>acc(v)==='GB'),pool=gb.length?gb:VOICES;
  const sc=v=>(/premium|enhanced/i.test(v.name+' '+v.voiceURI)?4:0)+(PREF.test(v.name)?2:0)+(v.localService?1:0);
- return VOICES.slice().sort((a,b)=>sc(b)-sc(a))[0]||null;
+ return pool.slice().sort((a,b)=>sc(b)-sc(a))[0]||null;
 }
 function fillVoices(){
  const s=document.getElementById('vs'),box=document.getElementById('vbox');if(!s||!box)return;
  box.style.display=VOICES.length?'flex':'none';
- const cur=bestVoice();
- s.innerHTML=VOICES.map(v=>`<option value="${esc(v.voiceURI)}" ${cur&&cur.voiceURI===v.voiceURI?'selected':''}>${esc(v.name)}</option>`).join('');
+ const sel=state.voice||(bestVoice()||{}).voiceURI;
+ s.innerHTML=(VOICES.length>1?'<option value="__mix"'+(sel==='__mix'?' selected':'')+'>🎲 Mix (a different voice every time)</option>':'')+VOICES.map(v=>{const a=ACC[acc(v)]||['',acc(v)];return '<option value="'+esc(v.voiceURI)+'"'+(sel===v.voiceURI?' selected':'')+'>'+a[0]+' '+esc(v.name)+' ('+a[1]+')</option>'}).join('');
 }
 const SPOKEN={snowman:'snow man',snowflake:'snow flake',reindeer:'rain deer',sleigh:'slay',present:'prezzent',presents:'prezzents'};
 function spoken(t){return t.replace(/[A-Za-z]+/g,w=>SPOKEN[w.toLowerCase()]||w)}
-function say(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken(t));u.lang='en-GB';const v=bestVoice();if(v)u.voice=v;u.rate=.8;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+function say(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken(t));const v=bestVoice();u.lang=v?v.lang.replace('_','-'):'en-GB';if(v)u.voice=v;u.rate=.8;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
 try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
 function stars(n){return '⭐'.repeat(n)+'☆'.repeat(Math.max(0,3-n))}
 function setStars(id,n){state.stars[id]=Math.max(state.stars[id]||0,n)}
