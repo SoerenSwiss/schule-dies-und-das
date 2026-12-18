@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schule – dies und das</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"DejaVu Sans","Trebuchet MS",system-ui,-apple-system,sans-serif;background:#f3f6fb;color:#1d2733;touch-action:manipulation}
+header{background:linear-gradient(135deg,#1e4d8c,#2f7fc1);color:#fff;padding:34px 20px 30px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(28px,5vw,44px)}
+header p{margin:0;font-size:18px;opacity:.92}
+main{max-width:980px;margin:0 auto;padding:24px 16px 50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.tile{font:inherit;border:0;text-align:left;background:#fff;border-radius:20px;padding:22px 20px;box-shadow:0 5px 0 rgba(30,77,140,.18);cursor:pointer;color:inherit;min-height:120px;display:flex;flex-direction:column;justify-content:space-between}
+.tile:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(30,77,140,.18)}
+.tile b{font-size:26px;color:#1e4d8c}
+.tile span{font-size:16px;color:#5b6b7c}
+.tile.empty b{color:#8a97a6}
+.back{font:inherit;font-size:18px;border:0;background:#fff;border-radius:14px;padding:10px 18px;box-shadow:0 4px 0 rgba(30,77,140,.18);cursor:pointer;margin-bottom:18px;color:#1e4d8c;font-weight:700}
+h2{margin:6px 0 16px;font-size:32px;color:#1e4d8c}
+.card{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 5px 0 rgba(30,77,140,.18);margin-bottom:14px}
+.card:active{transform:translateY(4px)}
+.card .t{font-size:22px;font-weight:700;color:#1e4d8c}
+.card .m{font-size:15px;color:#fff;background:#2f7fc1;display:inline-block;border-radius:10px;padding:2px 10px;margin:6px 0}
+.card .d{font-size:17px;color:#3c4b5c}
+.none{background:#fff;border-radius:20px;padding:28px;text-align:center;font-size:20px;color:#5b6b7c}
+</style>
+</head>
+<body>
+<header><h1>🎒 Schule – dies und das</h1><p>Interaktive Übungen und Module · Wähle deine Klassenstufe</p></header>
+<main id="m"></main>
+<script>
+/* ===== NEUE PROJEKTE HIER EINTRAGEN =====
+   stufe: 5…12 · fach · titel · text · pfad (Ordner im Repository, mit / am Ende) */
+const PROJEKTE=[
+ {stufe:5,fach:"Englisch",titel:"🎄 Christmas Workshop",text:"Weihnachtsvokabeln: Karten, Memory, Hören, Buchstabieren, Lückensätze und eine eigene Weihnachtskarte (ca. 45 Min.).",pfad:"klasse-5/weihnachten-englisch/"}
+];
+const STUFEN=[5,6,7,8,9,10,11,12];
+const m=document.getElementById('m');
+const nm=s=>s>=11?`Jahrgang ${s}`:`${s}. Klasse`;
+function home(){
+ m.innerHTML='<div class="grid">'+STUFEN.map(s=>{const n=PROJEKTE.filter(p=>p.stufe===s).length;
+  return `<button class="tile ${n?'':'empty'}" onclick="location.hash='${s}'"><b>${nm(s)}</b><span>${n?n+(n===1?' Projekt':' Projekte'):'noch leer'}</span></button>`}).join('')+'</div>';
+}
+function stufe(s){
+ const l=PROJEKTE.filter(p=>p.stufe===s);
+ m.innerHTML=`<button class="back" onclick="location.hash=''">⬅ Alle Klassenstufen</button><h2>${nm(s)}</h2>`+
+ (l.length?l.map(p=>`<a class="card" href="${p.pfad}"><div class="t">${p.titel}</div><div class="m">${p.fach}</div><div class="d">${p.text}</div></a>`).join(''):'<div class="none">Hier kommt bald etwas. 🌱</div>');
+}
+function route(){const s=parseInt(location.hash.slice(1),10);window.scrollTo(0,0);STUFEN.includes(s)?stufe(s):home()}
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
